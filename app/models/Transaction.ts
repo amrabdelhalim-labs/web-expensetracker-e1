@@ -10,7 +10,7 @@ interface Transaction {
 const transactionSchema = new mongoose.Schema<Transaction>({
     amount: { type: Number, required: [true, "Amount is required"] },
     name: { type: String, required: [true, "Name is required"] },
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     startDate: { type: Date, default: new Date() },
 });
 

@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/app/libs/connectDB";
 import Transaction from "@/app/models/Transaction";
+import isAuthenticated from "@/app/libs/isAuthenticated";
 
 interface Body {
     amount: number;
@@ -13,7 +14,10 @@ export async function GET(request: NextRequest) {
     try {
         await connectDB();
 
-        const userId = request.cookies.get("userId")?.value;
+        const userId = await isAuthenticated(request);
+        if (!userId) {
+            return NextResponse.json({ message: "You are not authenticated" }, { status: 401 });
+        }
         const transactions = await Transaction.find({ userId });
         
         return NextResponse.json(transactions);
@@ -27,7 +31,10 @@ export async function POST(request: NextRequest) {
         await connectDB();
 
         const { name, amount, startDate }: Body = await request.json();
-        const userId = request.cookies.get("userId")?.value;
+        const userId = await isAuthenticated(request);
+        if (!userId) {
+            return NextResponse.json({ message: "You are not authenticated" }, { status: 401 });
+        }
 
         const transaction = await Transaction.create({
             name,
@@ -45,7 +52,10 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
     try {
         await connectDB();
-        const userId = request.cookies.get("userId")?.value;
+        const userId = await isAuthenticated(request);
+        if (!userId) {
+            return NextResponse.json({ message: "You are not authenticated" }, { status: 401 });
+        }
 
         await Transaction.deleteMany({ userId });
 

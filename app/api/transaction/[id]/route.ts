@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import connectDB from "@/app/libs/connectDB";
 import Transaction from "@/app/models/Transaction";
+import isAuthenticated from "@/app/libs/isAuthenticated";
 
 interface Params {
     id: string;
@@ -16,11 +17,16 @@ interface Body {
 
 export async function GET(
     request: NextRequest,
-    { params }: { params: Params }
+    context: { params: Promise<Params> }
 ) {
     try {
         await connectDB();
-        const transaction = await Transaction.findById(params.id);
+        const { id } = await context.params;
+        const userId = await isAuthenticated(request);
+        if (!userId) {
+            return NextResponse.json({ message: "You are not authenticated" }, { status: 401 });
+        }
+        const transaction = await Transaction.findOne({ _id: id, userId });
         
         return NextResponse.json(transaction);
     } catch (error: any) {
@@ -30,19 +36,20 @@ export async function GET(
 
 export async function PATCH(
     request: NextRequest,
-    { params }: { params: Params }
+    context: { params: Promise<Params> }
 ) {
     try {
         await connectDB();
         const { name, amount, startDate }: Body = await request.json();
 
-        const transaction = await Transaction.findByIdAndUpdate(
-            params.id,
-            {
-                name,
-                amount,
-                startDate,
-            },
+        const { id } = await context.params;
+        const userId = await isAuthenticated(request);
+        if (!userId) {
+            return NextResponse.json({ message: "You are not authenticated" }, { status: 401 });
+        }
+        const transaction = await Transaction.findOneAndUpdate(
+            { _id: id, userId },
+            { name, amount, startDate },
             { new: true }
         );
 
@@ -54,14 +61,20 @@ export async function PATCH(
 
 export async function DELETE(
     request: NextRequest,
-    { params }: { params: Params }
+    context: { params: Promise<Params> }
 ) {
     try {
         await connectDB();
-        await Transaction.findByIdAndDelete(params.id);
+        const { id } = await context.params;
+        const userId = await isAuthenticated(request);
+        if (!userId) {
+            return NextResponse.json({ message: "You are not authenticated" }, { status: 401 });
+        }
+        const deleted = await Transaction.findOneAndDelete({ _id: id, userId });
 
         return NextResponse.json({
             message: "Deleted transaction successfully",
+            deleted: Boolean(deleted),
         });
     } catch (error: any) {
         return NextResponse.json({ message: error.message }, { status: 500 });
