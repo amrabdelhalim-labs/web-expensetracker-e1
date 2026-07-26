@@ -9,14 +9,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "audit:production": "node scripts/audit-production.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "jose": "^6.1.1",
-    "mongoose": "^8.19.4",
-    "next": "16.0.3",
-    "next-intl": "^4.5.3",
+    "mongoose": "^8.24.1",
+    "next": "^16.2.12",
+    "next-intl": "^4.13.4",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
@@ -26,9 +29,29 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.0.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.2.12",
+    "mongodb-memory-server": "^11.2.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.6"
+  },
+  "overrides": {
+    "postcss": "8.5.23",
+    "@eslint/config-array": {
+      "minimatch": "10.2.5"
+    },
+    "@eslint/eslintrc": {
+      "minimatch": "10.2.5"
+    },
+    "eslint-plugin-import": {
+      "minimatch": "10.2.5"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "minimatch": "10.2.5"
+    },
+    "eslint-plugin-react": {
+      "minimatch": "10.2.5"
+    }
   }
 }
