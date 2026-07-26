@@ -12,6 +12,9 @@ import { usePathname, useRouter } from "next/navigation";
 
 export default function HomePage() {
     const globalState = useAppContext();
+    const auth = globalState.auth;
+    const authenticate = globalState.authenticate;
+    const setTransactions = globalState.setTransactions;
 
     const t = useTranslations("Home");
     const locale = useLocale();
@@ -21,37 +24,37 @@ export default function HomePage() {
     // Redirect to login if not authenticated, but wait for hydration
     React.useEffect(() => {
         // undefined means not hydrated yet
-        if (globalState?.auth === undefined) return;
-        if (!globalState?.auth?.token) {
-            globalState?.authenticate(undefined);
+        if (auth === undefined) return;
+        if (!auth.token) {
+            authenticate(undefined);
             router.replace(`/${locale}/login`);
         }
-    }, [globalState, globalState?.auth, locale, router]);
+    }, [auth, authenticate, locale, router]);
 
     React.useEffect(() => {
         const fetchTransactions = async () => {
             try {
-                const response = await getTransactions(globalState?.auth?.token);
+                const response = await getTransactions(auth?.token);
 
                 if (response?.message === "You are not authenticated") {
-                    globalState?.authenticate(undefined);
+                    authenticate(undefined);
                     router.replace(`/${locale}/login`);
                     return;
                 }
 
-                globalState?.setTransactions(Array.isArray(response) ? response : []);
+                setTransactions(Array.isArray(response) ? response : []);
             } catch (error) {
                 console.error("Failed to fetch transactions:", error);
-                globalState?.authenticate(undefined);
+                authenticate(undefined);
                 router.replace(`/${locale}/login`);
             }
         };
 
-        if (globalState?.auth?.token) {
+        if (auth?.token) {
             fetchTransactions();
         }
         // re-run when token becomes available after hydration
-    }, [globalState, globalState?.auth?.token, locale, router]);
+    }, [auth?.token, authenticate, locale, router, setTransactions]);
 
     const logout = () => {
         globalState?.authenticate(undefined);

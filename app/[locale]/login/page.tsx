@@ -79,6 +79,7 @@ export default function LoginPage() {
                         <input
                             type="password"
                             id="password"
+                            autoComplete="current-password"
                             value={password}
                             onChange={handlePasswordChange}
                         />
