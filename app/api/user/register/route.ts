@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import User from "@/app/models/User";
 import connectDB from "@/app/libs/connectDB";
 import createToken from "@/app/libs/createToken";
+import sanitizeUser from "@/app/libs/sanitizeUser";
 import { NextRequest, NextResponse } from "next/server";
 
 interface Body {
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
 
         const token = await createToken(user._id.toString());
 
-        return NextResponse.json({ user, token });
+        return NextResponse.json({ user: sanitizeUser(user), token });
     } catch (error: any) {
         return NextResponse.json({ message: error.message }, { status: 500 });
     };

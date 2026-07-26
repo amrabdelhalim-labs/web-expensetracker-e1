@@ -3,6 +3,7 @@ import connectDB from "@/app/libs/connectDB";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import createToken from "@/app/libs/createToken";
+import sanitizeUser from "@/app/libs/sanitizeUser";
 
 type Body = {
   email: string;
@@ -32,5 +33,5 @@ export async function POST(request: NextRequest) {
 
   const token = await createToken(user._id.toString());
 
-  return NextResponse.json({ user, token });
+  return NextResponse.json({ user: sanitizeUser(user), token });
 };
