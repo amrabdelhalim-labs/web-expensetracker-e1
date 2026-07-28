@@ -14,9 +14,9 @@ container writable layer.
 ## Run from GHCR
 
 ```bash
-docker pull ghcr.io/amrabdelhalim-labs/web-expensetracker-e1:v1.1.0
+docker pull ghcr.io/amrabdelhalim-labs/web-expensetracker-e1:v1.1.1
 docker run --rm -p 3000:3000 \
-  ghcr.io/amrabdelhalim-labs/web-expensetracker-e1:v1.1.0
+  ghcr.io/amrabdelhalim-labs/web-expensetracker-e1:v1.1.1
 ```
 
 Open <http://localhost:3000>.
@@ -33,3 +33,6 @@ The release manifest contains native images for:
 - `linux/arm64`
 
 Docker automatically pulls the matching image for the host architecture.
+
+
+For automatic port selection and browser launch, see [the zero-config launcher guide](./LAUNCHER.md).
